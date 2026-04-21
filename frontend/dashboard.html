@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Inventory</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<!-- ✅ Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg:#f5f4f0;
+  --surface:#fff;
+  --sidebar-bg:#1a1a1a;
+  --text:#1a1a1a;
+  --text-muted:#8a8880;
+  --border:#e2e0d8;
+}
+
+body { display:flex; font-family:'DM Sans'; background:var(--bg); }
+
+/* Sidebar */
+.sidebar {
+  width:220px; background:#1a1a1a; color:white; padding:20px;
+}
+.nav-item {
+  display:block; padding:10px; margin:5px 0;
+  background:none; border:none; color:#aaa; cursor:pointer;
+}
+.nav-item.active { color:white; }
+
+/* Main */
+.main { flex:1; padding:20px; }
+
+.topbar { margin-bottom:20px; }
+
+/* Stats */
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-bottom:20px;
+}
+.stat-card {
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  border:1px solid var(--border);
+}
+
+/* Charts */
+.charts {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+  margin-bottom:20px;
+}
+.chart-box {
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  border:1px solid var(--border);
+}
+
+/* Form */
+.add-form {
+  display:flex; gap:10px; margin-bottom:20px;
+}
+input { padding:8px; }
+button { padding:8px 12px; cursor:pointer; }
+
+/* Table */
+table { width:100%; border-collapse:collapse; background:white; }
+td, th { padding:10px; border-bottom:1px solid #eee; }
+
+.badge.low { color:red; }
+
+</style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <h3>Inventory</h3>
+  <button class="nav-item active" onclick="navigate(this,'Products')">Products</button>
+  <button class="nav-item" onclick="navigate(this,'Orders')">Orders</button>
+  <button class="nav-item" onclick="navigate(this,'Reports')">Reports</button>
+  <button class="nav-item" onclick="navigate(this,'Account')">Account</button>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+<div class="topbar">
+  <h2 id="pageTitle">Products</h2>
+</div>
+
+<!-- Stats -->
+<div class="stats">
+  <div class="stat-card">
+    <p>Total</p>
+    <h2 id="totalProducts">0</h2>
+  </div>
+  <div class="stat-card">
+    <p>Low Stock</p>
+    <h2 id="lowStock">0</h2>
+  </div>
+  <div class="stat-card">
+    <p>Out of Stock</p>
+    <h2 id="outStock">0</h2>
+  </div>
+</div>
+
+<!-- ✅ NEW: Charts Section -->
+<div class="charts">
+  <div class="chart-box">
+    <canvas id="stockChart"></canvas>
+  </div>
+  <div class="chart-box">
+    <canvas id="trendChart"></canvas>
+  </div>
+</div>
+
+<!-- Form -->
+<div class="add-form">
+  <input id="name" placeholder="Product Name">
+  <input id="qty" type="number" placeholder="Qty">
+  <button onclick="addProduct()">Add</button>
+</div>
+
+<!-- Table -->
+<table>
+<thead>
+<tr>
+  <th>#</th>
+  <th>Name</th>
+  <th>Qty</th>
+  <th>Status</th>
+  <th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="productTable"></tbody>
+</table>
+
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/products.js"></script>
+
+<script>
+function navigate(el, section) {
+  document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+
+  document.getElementById("pageTitle").innerText = section;
+
+  if(section==="Products"){
+    loadProducts();
+  } else {
+    document.getElementById("productTable").innerHTML =
+      `<tr><td colspan="5">${section} coming soon</td></tr>`;
+  }
+}
+
+window.onload = loadProducts;
+</script>
+
+</body>
+</html>
